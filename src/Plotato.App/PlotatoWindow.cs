@@ -119,11 +119,6 @@ public class PlotatoWindow : GameWindow
 
         var viewport = new SysVec2(ClientSize.X, ClientSize.Y);
         _gridRenderer.Render(_camera, viewport);
-        foreach (var graph in _pointGraphs)
-        {
-            if (graph.IsVisible)
-                _graphRenderer.RenderPolyline(graph.Points, graph.Color, _camera, viewport);
-        }
         foreach (var fn in _functionGraphs)
         {
             if (fn.IsVisible && fn.Compiled != null)
@@ -133,11 +128,16 @@ public class PlotatoWindow : GameWindow
         {
             if (!graph.IsVisible) continue;
 
-            IReadOnlyList<SysVec2> curve = graph.UseSpline
-                ? SplineBuilder.BuildCatmullRom(graph.Points)
-                : graph.Points;
+            if (graph.ShowPolyline)
+                _graphRenderer.RenderLineStrip(graph.Points, graph.Color, _camera, viewport, lineWidth: 2.0f);
 
-            _graphRenderer.RenderPointGraph(curve, graph.Points, graph.Color, _camera, viewport);
+            if (graph.UseSpline)
+            {
+                var splinePoints = SplineBuilder.BuildCatmullRom(graph.Points);
+                _graphRenderer.RenderLineStrip(splinePoints, graph.SplineColor, _camera, viewport, lineWidth: 2.5f);
+            }
+
+            _graphRenderer.RenderPoints(graph.Points, graph.Color, _camera, viewport);
         }
 
         // Обновление и отрисовка интерфейса ImGui
@@ -258,9 +258,21 @@ public class PlotatoWindow : GameWindow
             if (g == _selectedGraphIndex)
             {
                 ImGui.Indent();
+                bool showPolyline = graph.ShowPolyline;
+                if (ImGui.Checkbox("Ломаная", ref showPolyline))
+                    graph.ShowPolyline = showPolyline;
+
                 bool useSpline = graph.UseSpline;
-                if (ImGui.Checkbox("Сгладить сплайном", ref useSpline))
+                if (ImGui.Checkbox("Сплайн", ref useSpline))
                     graph.UseSpline = useSpline;
+
+                if (graph.UseSpline)
+                {
+                    ImGui.SameLine();
+                    var splineColor = graph.SplineColor;
+                    if (ImGui.ColorEdit4("Цвет сплайна##splineCol", ref splineColor, ImGuiColorEditFlags.NoInputs))
+                        graph.SplineColor = splineColor;
+                }
                 for (int i = 0; i < graph.Points.Count; i++)
                 {
                     ImGui.PushID(i);

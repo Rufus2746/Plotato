@@ -188,49 +188,52 @@ public class GraphRenderer : IDisposable
         segment.Clear();
     }
 
-    public void RenderPointGraph(
-    IReadOnlyList<SysVec2> curvePoints,
-    IReadOnlyList<SysVec2> controlPoints,
+    public void RenderLineStrip(
+    IReadOnlyList<SysVec2> points,
     SysVec4 color,
     Camera2D camera,
     SysVec2 viewportSize,
     float lineWidth = 2.5f)
 {
+    if (points.Count < 2) return;
+
     GL.BindVertexArray(_vao);
+    UploadPoints(points);
 
-    // 1. Линия (ломаная или сглаженный сплайн)
-    if (curvePoints.Count >= 2)
-    {
-        UploadPoints(curvePoints);
+    _lineShader.Use();
+    _lineShader.SetVector2("uCameraPos", camera.Position);
+    _lineShader.SetFloat("uPixelsPerUnit", camera.PixelsPerUnit);
+    _lineShader.SetVector2("uViewportSize", viewportSize);
+    _lineShader.SetFloat("uPointSize", 1f);
+    _lineShader.SetVector4("uColor", color);
 
-        _lineShader.Use();
-        _lineShader.SetVector2("uCameraPos", camera.Position);
-        _lineShader.SetFloat("uPixelsPerUnit", camera.PixelsPerUnit);
-        _lineShader.SetVector2("uViewportSize", viewportSize);
-        _lineShader.SetFloat("uPointSize", 1f);
-        _lineShader.SetVector4("uColor", color);
+    GL.LineWidth(lineWidth);
+    GL.DrawArrays(PrimitiveType.LineStrip, 0, points.Count);
+    GL.BindVertexArray(0);
+}
 
-        GL.LineWidth(lineWidth);
-        GL.DrawArrays(PrimitiveType.LineStrip, 0, curvePoints.Count);
-    }
+public void RenderPoints(
+    IReadOnlyList<SysVec2> points,
+    SysVec4 color,
+    Camera2D camera,
+    SysVec2 viewportSize,
+    float pointSize = 10f)
+{
+    if (points.Count == 0) return;
 
-    // 2. Маркеры только на исходных контрольных точках
-    if (controlPoints.Count > 0)
-    {
-        UploadPoints(controlPoints);
+    GL.BindVertexArray(_vao);
+    UploadPoints(points);
 
-        GL.Enable(EnableCap.ProgramPointSize);
-        _pointShader.Use();
-        _pointShader.SetVector2("uCameraPos", camera.Position);
-        _pointShader.SetFloat("uPixelsPerUnit", camera.PixelsPerUnit);
-        _pointShader.SetVector2("uViewportSize", viewportSize);
-        _pointShader.SetFloat("uPointSize", 10f);
-        _pointShader.SetVector4("uColor", color);
+    GL.Enable(EnableCap.ProgramPointSize);
+    _pointShader.Use();
+    _pointShader.SetVector2("uCameraPos", camera.Position);
+    _pointShader.SetFloat("uPixelsPerUnit", camera.PixelsPerUnit);
+    _pointShader.SetVector2("uViewportSize", viewportSize);
+    _pointShader.SetFloat("uPointSize", pointSize);
+    _pointShader.SetVector4("uColor", color);
 
-        GL.DrawArrays(PrimitiveType.Points, 0, controlPoints.Count);
-        GL.Disable(EnableCap.ProgramPointSize);
-    }
-
+    GL.DrawArrays(PrimitiveType.Points, 0, points.Count);
+    GL.Disable(EnableCap.ProgramPointSize);
     GL.BindVertexArray(0);
 }
 

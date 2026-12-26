@@ -6,6 +6,7 @@ namespace Plotato.Core.Storage;
 
 public static class GraphStorage
 {
+    private readonly record struct PointDto(float X, float Y);
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,
@@ -25,6 +26,8 @@ public static class GraphStorage
                 Color = [g.Color.X, g.Color.Y, g.Color.Z, g.Color.W],
                 IsVisible = g.IsVisible,
                 UseSpline = g.UseSpline,
+                ShowPolyline = g.ShowPolyline,
+                SplineColor = [g.SplineColor.X, g.SplineColor.Y, g.SplineColor.Z, g.SplineColor.W],
                 Points = g.Points.Select(p => new PointDto(p.X, p.Y)).ToList()
             }).ToList(),
             FunctionGraphs = functionGraphs.Select(f => new FunctionGraphDto
@@ -54,7 +57,9 @@ public static class GraphStorage
                 pg.Points.Select(p => new Vector2(p.X, p.Y)))
             {
                 IsVisible = pg.IsVisible,
-                UseSpline = pg.UseSpline
+                ShowPolyline = pg.ShowPolyline,
+                UseSpline = pg.UseSpline,
+                SplineColor = ToVector4(pg.SplineColor, new Vector4(0.90f, 0.45f, 0.10f, 1f)) // <-- и сюда
             };
             pointGraphs.Add(graph);
         }
@@ -90,6 +95,8 @@ public static class GraphStorage
         public bool IsVisible { get; set; } = true;
         public bool UseSpline { get; set; }
         public List<PointDto> Points { get; set; } = new();
+        public bool ShowPolyline { get; set; } = true;
+        public float[]? SplineColor { get; set; }
     }
 
     private sealed class FunctionGraphDto
@@ -98,6 +105,4 @@ public static class GraphStorage
         public float[] Color { get; set; } = [0.22f, 0.55f, 0.27f, 1f];
         public bool IsVisible { get; set; } = true;
     }
-
-    private readonly record struct PointDto(float X, float Y);
 }
