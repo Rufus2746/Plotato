@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Plotato.App/Plotato.App.csproj" />
+    <Project Path="src/Plotato.Core/Plotato.Core.csproj" />
+    <Project Path="src/Plotato.Rendering/Plotato.Rendering.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Plotato.Tests/Plotato.Tests.csproj" />
+  </Folder>
+</Solution>

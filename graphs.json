@@ -1,0 +1,55 @@
+{
+  "PointGraphs": [
+    {
+      "Name": "\u041B\u043E\u043C\u0430\u043D\u0430\u044F 1",
+      "Color": [
+        0.78,
+        0.27,
+        0.25,
+        1
+      ],
+      "IsVisible": true,
+      "UseSpline": false,
+      "Points": [
+        {
+          "X": -3,
+          "Y": -1
+        },
+        {
+          "X": -1,
+          "Y": 2
+        },
+        {
+          "X": 1,
+          "Y": -0.5
+        },
+        {
+          "X": 3,
+          "Y": 2.5
+        }
+      ]
+    }
+  ],
+  "FunctionGraphs": [
+    {
+      "Expression": "sin(x) * x",
+      "Color": [
+        0.18,
+        0.55,
+        0.34,
+        1
+      ],
+      "IsVisible": true
+    },
+    {
+      "Expression": "1 / x",
+      "Color": [
+        0.58,
+        0.25,
+        0.72,
+        1
+      ],
+      "IsVisible": true
+    }
+  ]
+}
